@@ -1,0 +1,1381 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>BMS Photo - Preview</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #BBDEFB;
+            min-height: 100vh;
+        }
+
+        .app-container {
+            max-width: 420px;
+            margin: 0 auto;
+            min-height: 100vh;
+            background-color: #BBDEFB;
+            position: relative;
+        }
+
+        .app-bar {
+            background-color: #1565C0;
+            color: white;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .app-bar .back-btn {
+            background: none;
+            border: none;
+            color: white;
+            cursor: pointer;
+            padding: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .app-bar .back-btn.hidden {
+            display: none;
+        }
+
+        .app-bar h1 {
+            flex: 1;
+            font-size: 20px;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .app-bar .action-btn {
+            background: none;
+            border: none;
+            color: white;
+            cursor: pointer;
+            padding: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .app-bar .action-btn.hidden {
+            visibility: hidden;
+        }
+
+        .screen {
+            display: none;
+            padding: 16px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateX(20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .search-card {
+            background: white;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+
+        .search-card label {
+            display: block;
+            font-size: 16px;
+            font-weight: 600;
+            color: #1565C0;
+            margin-bottom: 12px;
+        }
+
+        .search-row {
+            display: flex;
+            gap: 12px;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 1px solid rgba(21, 101, 192, 0.5);
+            border-radius: 8px;
+            font-size: 16px;
+            font-family: inherit;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #1565C0;
+            border-width: 2px;
+        }
+
+        .search-btn {
+            background: #1565C0;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 16px;
+            font-family: inherit;
+            transition: background 0.2s;
+        }
+
+        .search-btn:hover {
+            background: #0D47A1;
+        }
+
+        .search-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* Demo Button */
+        .demo-btn {
+            background: linear-gradient(135deg, #FF9800, #F57C00);
+            color: white;
+            border: none;
+            padding: 16px;
+            border-radius: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            font-size: 18px;
+            font-family: inherit;
+            font-weight: 600;
+            width: 100%;
+            margin-bottom: 16px;
+            box-shadow: 0 4px 15px rgba(255, 152, 0, 0.4);
+            transition: all 0.2s;
+        }
+
+        .demo-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 152, 0, 0.5);
+        }
+
+        .demo-btn:active {
+            transform: translateY(0);
+        }
+
+        .patient-item {
+            background: white;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .patient-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .patient-item:active {
+            transform: scale(0.98);
+        }
+
+        .patient-avatar {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: #1565C0;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .patient-info {
+            flex: 1;
+        }
+
+        .hn-tag {
+            display: inline-block;
+            background: #1565C0;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .patient-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #212121;
+        }
+
+        .patient-dob {
+            font-size: 13px;
+            color: #757575;
+        }
+
+        .visit-item {
+            background: white;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .visit-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .visit-item:active {
+            transform: scale(0.98);
+        }
+
+        .visit-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .vn-tag {
+            background: #1565C0;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .visit-date {
+            font-size: 14px;
+            color: #757575;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .visit-dept {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            color: #212121;
+        }
+
+        .visit-doctor {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            color: #757575;
+            margin-top: 6px;
+        }
+
+        .patient-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .patient-header .avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: #1565C0;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .patient-header .info {
+            flex: 1;
+        }
+
+        .patient-header .name {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .patient-header .tags {
+            display: flex;
+            gap: 8px;
+            margin-top: 4px;
+        }
+
+        .patient-header .tag {
+            background: #1565C0;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 14px;
+            color: #757575;
+            margin-bottom: 8px;
+        }
+
+        .select-dropdown {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid rgba(21, 101, 192, 0.5);
+            border-radius: 8px;
+            font-size: 16px;
+            font-family: inherit;
+            background: white;
+            cursor: pointer;
+        }
+
+        .select-dropdown:focus {
+            outline: none;
+            border-color: #1565C0;
+            border-width: 2px;
+        }
+
+        .capture-area {
+            border: 2px dashed rgba(21, 101, 192, 0.3);
+            border-radius: 12px;
+            padding: 40px;
+            text-align: center;
+            background: white;
+            margin-bottom: 16px;
+        }
+
+        .capture-area .material-icons {
+            font-size: 64px;
+            color: rgba(21, 101, 192, 0.5);
+        }
+
+        .capture-area p {
+            color: #757575;
+            margin-top: 16px;
+        }
+
+        .image-preview-container {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 16px;
+            position: relative;
+        }
+
+        .image-preview-container img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+
+        .image-preview-container .info {
+            padding: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .image-preview-container .ready-badge {
+            background: rgba(76, 175, 80, 0.1);
+            color: #4CAF50;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .remove-btn {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: #E53935;
+            color: white;
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+            transition: transform 0.2s;
+        }
+
+        .remove-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .btn-row {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 16px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-family: inherit;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s;
+            border: none;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-primary {
+            background: #1565C0;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #0D47A1;
+        }
+
+        .btn-outline {
+            background: white;
+            color: #1565C0;
+            border: 2px solid #1565C0;
+        }
+
+        .btn-outline:hover {
+            background: #E3F2FD;
+        }
+
+        .btn-success {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #388E3C;
+        }
+
+        .btn-success:disabled {
+            background: #A5D6A7;
+            cursor: not-allowed;
+        }
+
+        .image-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .scan-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .scan-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .delete-scan-btn {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            background: #E53935;
+            color: white;
+            border: none;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+            transition: transform 0.2s, background 0.2s;
+        }
+
+        .delete-scan-btn:hover {
+            background: #C62828;
+            transform: scale(1.1);
+        }
+
+        .delete-scan-btn .material-icons {
+            font-size: 16px;
+        }
+
+        .scan-card img {
+            width: 100%;
+            height: 120px;
+            object-fit: cover;
+        }
+
+        .scan-card .scan-info {
+            padding: 8px;
+        }
+
+        .scan-card .scan-type {
+            background: #1565C0;
+            color: white;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: 600;
+            display: inline-block;
+            margin-bottom: 4px;
+        }
+
+        .scan-card .scan-date {
+            font-size: 11px;
+            color: #757575;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .scan-card .scan-officer {
+            font-size: 11px;
+            color: #757575;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            margin-top: 2px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .empty-state .material-icons {
+            font-size: 80px;
+            color: rgba(21, 101, 192, 0.5);
+        }
+
+        .empty-state h3 {
+            margin-top: 16px;
+            color: #757575;
+            font-weight: 600;
+        }
+
+        .empty-state p {
+            color: #757575;
+            margin-top: 8px;
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            color: #1565C0;
+            margin-bottom: 12px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.9);
+            z-index: 200;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal img {
+            max-width: 90%;
+            max-height: 80%;
+            object-fit: contain;
+        }
+
+        .modal .close-btn {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: none;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal .image-info {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(transparent, rgba(0,0,0,0.8));
+            color: white;
+            padding: 20px;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: #4CAF50;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            z-index: 300;
+            transition: transform 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .toast.error {
+            background: #E53935;
+        }
+
+        .loading {
+            display: flex;
+            justify-content: center;
+            padding: 40px;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #E3F2FD;
+            border-top-color: #1565C0;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @media (min-width: 768px) {
+            .app-container {
+                max-width: 500px;
+                margin-top: 20px;
+                border-radius: 20px;
+                min-height: calc(100vh - 40px);
+                box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+                overflow: hidden;
+            }
+
+            .app-bar {
+                border-radius: 0;
+            }
+        }
+
+        /* Quick Test Info */
+        .quick-test-info {
+            background: linear-gradient(135deg, #E3F2FD, #BBDEFB);
+            border: 2px solid #1565C0;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+
+        .quick-test-info h4 {
+            color: #1565C0;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .quick-test-info p {
+            color: #0D47A1;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- App Bar -->
+        <div class="app-bar">
+            <button class="back-btn hidden" id="backBtn" onclick="goBack()">
+                <span class="material-icons">arrow_back</span>
+            </button>
+            <h1 id="appTitle">BMS Photo</h1>
+            <button class="action-btn hidden" id="actionBtn">
+                <span class="material-icons">refresh</span>
+            </button>
+        </div>
+
+        <!-- Screen 1: Patient Search -->
+        <div class="screen active" id="searchScreen">
+            <!-- Quick Demo Button -->
+            <button class="demo-btn" onclick="quickDemo()">
+                <span class="material-icons">play_circle</span>
+                ทดสอบด่วน - ไปหน้าถ่ายภาพเลย
+            </button>
+
+            <div class="quick-test-info">
+                <h4><span class="material-icons">info</span> วิธีทดสอบ</h4>
+                <p>
+                    <strong>ทางลัด:</strong> กดปุ่มสีส้มด้านบน<br>
+                    <strong>ทดสอบปกติ:</strong> พิมพ์ "สมชาย" หรือ "6701" แล้วกดค้นหา
+                </p>
+            </div>
+
+            <div class="search-card">
+                <label>ค้นหาผู้ป่วย</label>
+                <div class="search-row">
+                    <input type="text" class="search-input" id="searchInput" placeholder="HN หรือ ชื่อ-นามสกุล" value="สมชาย">
+                    <button class="search-btn" onclick="searchPatients()">
+                        <span class="material-icons">search</span>
+                        ค้นหา
+                    </button>
+                </div>
+            </div>
+
+            <div id="patientList">
+                <div class="empty-state">
+                    <span class="material-icons">search</span>
+                    <h3>ค้นหาผู้ป่วย</h3>
+                    <p>กรอก HN หรือ ชื่อ-นามสกุล เพื่อค้นหา</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Screen 2: Visit Selection -->
+        <div class="screen" id="visitScreen">
+            <div class="card" id="patientInfoCard"></div>
+            <div class="section-title">
+                <span class="material-icons">list_alt</span>
+                รายการ Visit
+            </div>
+            <div id="visitList"></div>
+        </div>
+
+        <!-- Screen 3: Camera/Upload -->
+        <div class="screen" id="cameraScreen">
+            <div class="card" id="visitInfoCard"></div>
+
+            <div class="card">
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label style="display: flex; align-items: center; gap: 8px;">
+                        <span class="material-icons" style="color: #1565C0;">category</span>
+                        ประเภทเอกสาร
+                    </label>
+                    <select class="select-dropdown" id="scanTypeSelect">
+                        <option value="">-- เลือกประเภทเอกสาร --</option>
+                        <option value="1">บัตรประชาชน</option>
+                        <option value="2">ใบสั่งยา</option>
+                        <option value="3">ผลตรวจเลือด</option>
+                        <option value="4">X-Ray</option>
+                        <option value="5">ใบรับรองแพทย์</option>
+                        <option value="6">ใบส่งตัว</option>
+                        <option value="7">เอกสารประกัน</option>
+                        <option value="8">อื่นๆ</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="captureArea">
+                <div class="capture-area">
+                    <span class="material-icons">add_a_photo</span>
+                    <p>ถ่ายภาพหรือเลือกจากคลัง</p>
+                    <p style="font-size: 14px;">รองรับไฟล์ JPG, PNG</p>
+                </div>
+            </div>
+
+            <div class="btn-row">
+                <button class="btn btn-primary" onclick="simulateCamera()">
+                    <span class="material-icons">camera_alt</span>
+                    ถ่ายภาพ
+                </button>
+                <button class="btn btn-outline" onclick="simulateGallery()">
+                    <span class="material-icons">photo_library</span>
+                    เลือกจากคลัง
+                </button>
+            </div>
+
+            <button class="btn btn-success" id="uploadBtn" style="display: none; width: 100%;" onclick="uploadImage()">
+                <span class="material-icons">cloud_upload</span>
+                บันทึกรูปภาพ
+            </button>
+        </div>
+
+        <!-- Screen 4: Image Preview -->
+        <div class="screen" id="previewScreen">
+            <div class="card" id="previewPatientCard"></div>
+            <div id="imageGrid" class="image-grid"></div>
+        </div>
+    </div>
+
+    <!-- Image Modal -->
+    <div class="modal" id="imageModal" onclick="closeModal()">
+        <button class="close-btn" onclick="closeModal()">
+            <span class="material-icons">close</span>
+        </button>
+        <img id="modalImage" src="">
+        <div class="image-info" id="modalInfo"></div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // Mock Data
+        const mockPatients = [
+            { hn: '6701001', firstName: 'สมชาย', lastName: 'ใจดี', birthDate: '1985-03-15' },
+            { hn: '6701002', firstName: 'สมหญิง', lastName: 'รักเรียน', birthDate: '1990-07-22' },
+            { hn: '6701003', firstName: 'วิชัย', lastName: 'สุขสันต์', birthDate: '1978-11-08' },
+            { hn: '6701004', firstName: 'มาลี', lastName: 'ดอกไม้', birthDate: '1995-01-30' },
+            { hn: '6701005', firstName: 'ประยุทธ์', lastName: 'มั่นคง', birthDate: '1970-05-12' }
+        ];
+
+        const mockVisits = {
+            '6701001': [
+                { vn: 'VN67010001', date: '2026-01-23', time: '09:30', dept: 'อายุรกรรม', doctor: 'นพ.สมศักดิ์ รักษาดี' },
+                { vn: 'VN67010002', date: '2026-01-20', time: '14:00', dept: 'ศัลยกรรม', doctor: 'นพ.วิชัย ผ่าตัดเก่ง' }
+            ],
+            '6701002': [
+                { vn: 'VN67020001', date: '2026-01-23', time: '10:00', dept: 'สูตินรีเวช', doctor: 'พญ.สมหญิง ใจดี' }
+            ],
+            '6701003': [
+                { vn: 'VN67030001', date: '2026-01-22', time: '11:30', dept: 'กระดูกและข้อ', doctor: 'นพ.แข็งแรง กระดูกดี' }
+            ],
+            '6701004': [
+                { vn: 'VN67040001', date: '2026-01-23', time: '08:30', dept: 'ผิวหนัง', doctor: 'พญ.ผิวสวย ใสกิ๊ก' },
+                { vn: 'VN67040002', date: '2026-01-21', time: '13:00', dept: 'ตา', doctor: 'นพ.ตาดี เห็นชัด' },
+                { vn: 'VN67040003', date: '2026-01-18', time: '09:00', dept: 'หู คอ จมูก', doctor: 'นพ.หูดี ฟังชัด' }
+            ],
+            '6701005': [
+                { vn: 'VN67050001', date: '2026-01-23', time: '15:30', dept: 'หัวใจ', doctor: 'นพ.หัวใจ แข็งแรง' }
+            ]
+        };
+
+        // สร้างรูป placeholder ด้วย SVG
+        function createPlaceholderImage(text, color) {
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300">
+                <rect fill="${color}" width="400" height="300"/>
+                <text fill="white" font-family="Arial,sans-serif" font-size="24" font-weight="bold" text-anchor="middle" x="200" y="150">${text}</text>
+                <text fill="white" font-family="Arial,sans-serif" font-size="14" text-anchor="middle" x="200" y="180">BMS Photo</text>
+            </svg>`;
+            return 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svg)));
+        }
+
+        const mockScans = [
+            { id: 1, hn: '6701001', vn: 'VN67010001', type: 'บัตรประชาชน', date: '2026-01-23 09:35', officer: 'พยาบาล สมศรี', image: createPlaceholderImage('ID Card', '#1565C0') },
+            { id: 2, hn: '6701001', vn: 'VN67010001', type: 'ผลตรวจเลือด', date: '2026-01-23 09:40', officer: 'พยาบาล สมศรี', image: createPlaceholderImage('Blood Test', '#4CAF50') },
+            { id: 3, hn: '6701004', vn: 'VN67040001', type: 'X-Ray', date: '2026-01-23 08:45', officer: 'พยาบาล มาลี', image: createPlaceholderImage('X-Ray', '#9C27B0') }
+        ];
+
+        const scanTypes = ['บัตรประชาชน', 'ใบสั่งยา', 'ผลตรวจเลือด', 'X-Ray', 'ใบรับรองแพทย์', 'ใบส่งตัว', 'เอกสารประกัน', 'อื่นๆ'];
+
+        let currentScreen = 'search';
+        let selectedPatient = null;
+        let selectedVisit = null;
+        let capturedImage = null;
+        let lastSelectedScanType = ''; // จำค่าประเภทเอกสารที่เลือกล่าสุด
+
+        // Quick Demo - Go directly to camera screen
+        function quickDemo() {
+            console.log('=== Quick Demo Started ===');
+            selectedPatient = mockPatients[0]; // สมชาย ใจดี
+            selectedVisit = mockVisits['6701001'][0]; // First visit
+
+            console.log('Selected Patient:', selectedPatient);
+            console.log('Selected Visit:', selectedVisit);
+
+            updateVisitInfoCard();
+            resetCameraScreen();
+            showScreen('camera');
+
+            showToast('โหมดทดสอบด่วน - พร้อมถ่ายภาพ!');
+        }
+
+        function updateVisitInfoCard() {
+            document.getElementById('visitInfoCard').innerHTML = `
+                <div class="patient-header">
+                    <div class="avatar">${selectedPatient.firstName[0]}</div>
+                    <div class="info">
+                        <div class="name">${selectedPatient.firstName} ${selectedPatient.lastName}</div>
+                        <div class="tags">
+                            <span class="tag">HN: ${selectedPatient.hn}</span>
+                            <span class="tag">VN: ${selectedVisit.vn}</span>
+                        </div>
+                        <div style="font-size: 14px; color: #757575; margin-top: 8px; display: flex; align-items: center; gap: 4px;">
+                            <span class="material-icons" style="font-size: 16px;">local_hospital</span>
+                            ${selectedVisit.dept}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function resetCameraScreen() {
+            capturedImage = null;
+            document.getElementById('captureArea').innerHTML = `
+                <div class="capture-area">
+                    <span class="material-icons">add_a_photo</span>
+                    <p>ถ่ายภาพหรือเลือกจากคลัง</p>
+                    <p style="font-size: 14px;">รองรับไฟล์ JPG, PNG</p>
+                </div>
+            `;
+            document.getElementById('uploadBtn').style.display = 'none';
+            // คืนค่าประเภทเอกสารที่เลือกล่าสุด
+            document.getElementById('scanTypeSelect').value = lastSelectedScanType;
+        }
+
+        // Navigation
+        function showScreen(screen) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screen + 'Screen').classList.add('active');
+            currentScreen = screen;
+
+            const backBtn = document.getElementById('backBtn');
+            const actionBtn = document.getElementById('actionBtn');
+
+            if (screen === 'search') {
+                backBtn.classList.add('hidden');
+                document.getElementById('appTitle').textContent = 'BMS Photo';
+                actionBtn.classList.add('hidden');
+            } else if (screen === 'visit') {
+                backBtn.classList.remove('hidden');
+                document.getElementById('appTitle').textContent = 'เลือก Visit';
+                actionBtn.classList.add('hidden');
+            } else if (screen === 'camera') {
+                backBtn.classList.remove('hidden');
+                document.getElementById('appTitle').textContent = 'ถ่ายภาพ / อัพโหลด';
+                actionBtn.innerHTML = '<span class="material-icons">photo_library</span>';
+                actionBtn.classList.remove('hidden');
+                actionBtn.onclick = () => showScreen('preview');
+            } else if (screen === 'preview') {
+                backBtn.classList.remove('hidden');
+                document.getElementById('appTitle').textContent = 'รูปภาพ';
+                actionBtn.innerHTML = '<span class="material-icons">refresh</span>';
+                actionBtn.classList.remove('hidden');
+                actionBtn.onclick = loadImages;
+                loadImages();
+            }
+        }
+
+        function goBack() {
+            if (currentScreen === 'visit') showScreen('search');
+            else if (currentScreen === 'camera') showScreen('visit');
+            else if (currentScreen === 'preview') showScreen('camera');
+        }
+
+        // Search
+        function searchPatients() {
+            const query = document.getElementById('searchInput').value.toLowerCase().trim();
+            const list = document.getElementById('patientList');
+
+            if (!query) {
+                list.innerHTML = `
+                    <div class="empty-state">
+                        <span class="material-icons">search</span>
+                        <h3>ค้นหาผู้ป่วย</h3>
+                        <p>กรอก HN หรือ ชื่อ-นามสกุล เพื่อค้นหา</p>
+                    </div>
+                `;
+                return;
+            }
+
+            list.innerHTML = '<div class="loading"><div class="spinner"></div></div>';
+
+            setTimeout(() => {
+                const results = mockPatients.filter(p =>
+                    p.hn.includes(query) ||
+                    p.firstName.toLowerCase().includes(query) ||
+                    p.lastName.toLowerCase().includes(query)
+                );
+
+                if (results.length === 0) {
+                    list.innerHTML = `
+                        <div class="empty-state">
+                            <span class="material-icons">person_off</span>
+                            <h3>ไม่พบผู้ป่วย</h3>
+                            <p>ลองค้นหาด้วย HN หรือชื่ออื่น</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                list.innerHTML = results.map(p => `
+                    <div class="patient-item" onclick="selectPatient('${p.hn}')">
+                        <div class="patient-avatar">${p.firstName[0]}</div>
+                        <div class="patient-info">
+                            <span class="hn-tag">HN: ${p.hn}</span>
+                            <div class="patient-name">${p.firstName} ${p.lastName}</div>
+                            <div class="patient-dob">วันเกิด: ${p.birthDate}</div>
+                        </div>
+                        <span class="material-icons" style="color: #757575;">chevron_right</span>
+                    </div>
+                `).join('');
+            }, 300);
+        }
+
+        // Select Patient
+        function selectPatient(hn) {
+            selectedPatient = mockPatients.find(p => p.hn === hn);
+
+            document.getElementById('patientInfoCard').innerHTML = `
+                <div class="patient-header">
+                    <div class="avatar">${selectedPatient.firstName[0]}</div>
+                    <div class="info">
+                        <div class="name">${selectedPatient.firstName} ${selectedPatient.lastName}</div>
+                        <div class="tags">
+                            <span class="tag">HN: ${selectedPatient.hn}</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            const visits = mockVisits[hn] || [];
+            const visitList = document.getElementById('visitList');
+
+            if (visits.length === 0) {
+                visitList.innerHTML = `
+                    <div class="empty-state">
+                        <span class="material-icons">event_busy</span>
+                        <h3>ไม่พบรายการ Visit</h3>
+                    </div>
+                `;
+            } else {
+                visitList.innerHTML = visits.map(v => `
+                    <div class="visit-item" onclick="selectVisit('${v.vn}')">
+                        <div class="visit-header">
+                            <span class="vn-tag">VN: ${v.vn}</span>
+                            <span class="visit-date">
+                                <span class="material-icons" style="font-size: 16px;">calendar_today</span>
+                                ${v.date} ${v.time}
+                            </span>
+                        </div>
+                        <div class="visit-dept">
+                            <span class="material-icons" style="font-size: 18px; color: #1565C0;">local_hospital</span>
+                            ${v.dept}
+                        </div>
+                        <div class="visit-doctor">
+                            <span class="material-icons" style="font-size: 18px;">person</span>
+                            ${v.doctor}
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            showScreen('visit');
+        }
+
+        // Select Visit
+        function selectVisit(vn) {
+            const visits = mockVisits[selectedPatient.hn];
+            selectedVisit = visits.find(v => v.vn === vn);
+
+            updateVisitInfoCard();
+            resetCameraScreen();
+            showScreen('camera');
+        }
+
+        // Simulate Camera
+        function simulateCamera() {
+            console.log('=== Camera clicked! ===');
+            if (!selectedPatient || !selectedVisit) {
+                showToast('กรุณาเลือกผู้ป่วยและ Visit ก่อน', true);
+                return;
+            }
+            const colors = ['#E91E63', '#FF9800', '#2196F3', '#4CAF50', '#9C27B0', '#00BCD4'];
+            const color = colors[Math.floor(Math.random() * colors.length)];
+            const timestamp = Date.now() % 10000;
+            capturedImage = createPlaceholderImage('Photo ' + timestamp, color);
+            console.log('Created camera image');
+            showImagePreview();
+            showToast('ถ่ายภาพสำเร็จ!');
+        }
+
+        // Simulate Gallery
+        function simulateGallery() {
+            console.log('=== Gallery clicked! ===');
+            if (!selectedPatient || !selectedVisit) {
+                showToast('กรุณาเลือกผู้ป่วยและ Visit ก่อน', true);
+                return;
+            }
+            const colors = ['#3F51B5', '#009688', '#8BC34A', '#FF5722', '#607D8B', '#795548'];
+            const color = colors[Math.floor(Math.random() * colors.length)];
+            const timestamp = Date.now() % 10000;
+            capturedImage = createPlaceholderImage('Gallery ' + timestamp, color);
+            console.log('Created gallery image');
+            showImagePreview();
+            showToast('เลือกรูปภาพสำเร็จ!');
+        }
+
+        function showImagePreview() {
+            document.getElementById('captureArea').innerHTML = `
+                <div class="image-preview-container">
+                    <button class="remove-btn" onclick="clearImage(); event.stopPropagation();">
+                        <span class="material-icons">close</span>
+                    </button>
+                    <img src="${capturedImage}" alt="Preview">
+                    <div class="info">
+                        <span style="color: #757575; display: flex; align-items: center; gap: 4px;">
+                            <span class="material-icons" style="font-size: 16px;">image</span>
+                            captured_image.jpg
+                        </span>
+                        <span class="ready-badge">
+                            <span class="material-icons" style="font-size: 14px;">check_circle</span>
+                            พร้อมอัพโหลด
+                        </span>
+                    </div>
+                </div>
+            `;
+            document.getElementById('uploadBtn').style.display = 'flex';
+        }
+
+        function clearImage() {
+            capturedImage = null;
+            document.getElementById('captureArea').innerHTML = `
+                <div class="capture-area">
+                    <span class="material-icons">add_a_photo</span>
+                    <p>ถ่ายภาพหรือเลือกจากคลัง</p>
+                    <p style="font-size: 14px;">รองรับไฟล์ JPG, PNG</p>
+                </div>
+            `;
+            document.getElementById('uploadBtn').style.display = 'none';
+        }
+
+        // Upload Image
+        function uploadImage() {
+            console.log('Upload clicked!');
+            console.log('selectedPatient:', selectedPatient);
+            console.log('selectedVisit:', selectedVisit);
+            console.log('capturedImage:', capturedImage ? 'exists' : 'null');
+
+            // ตรวจสอบว่าเลือกผู้ป่วยและ Visit แล้ว
+            if (!selectedPatient || !selectedVisit) {
+                showToast('กรุณาเลือกผู้ป่วยและ Visit ก่อน', true);
+                return;
+            }
+
+            const scanType = document.getElementById('scanTypeSelect').value;
+
+            if (!scanType) {
+                showToast('กรุณาเลือกประเภทเอกสาร', true);
+                return;
+            }
+
+            if (!capturedImage) {
+                showToast('กรุณาเลือกหรือถ่ายรูปภาพ', true);
+                return;
+            }
+
+            const btn = document.getElementById('uploadBtn');
+            btn.innerHTML = '<div class="spinner" style="width: 20px; height: 20px; border-width: 2px;"></div> กำลังอัพโหลด...';
+            btn.disabled = true;
+
+            setTimeout(() => {
+                try {
+                    const now = new Date();
+                    const dateStr = now.toLocaleDateString('th-TH') + ' ' + now.toLocaleTimeString('th-TH', {hour: '2-digit', minute: '2-digit'});
+
+                    const newScan = {
+                        id: mockScans.length + 1,
+                        hn: selectedPatient.hn,
+                        vn: selectedVisit.vn,
+                        type: scanTypes[parseInt(scanType) - 1],
+                        date: dateStr,
+                        officer: 'เจ้าหน้าที่ทดสอบ',
+                        image: capturedImage
+                    };
+
+                    mockScans.push(newScan);
+                    console.log('Saved scan:', newScan);
+                    console.log('Total scans:', mockScans.length);
+
+                    // จำค่าประเภทเอกสารที่เลือก
+                    lastSelectedScanType = scanType;
+
+                    btn.innerHTML = '<span class="material-icons">cloud_upload</span> บันทึกรูปภาพ';
+                    btn.disabled = false;
+
+                    showToast('บันทึกรูปภาพสำเร็จ! (รวม ' + mockScans.length + ' รูป)');
+                    clearImage();
+                    // ไม่ clear ค่าประเภทเอกสาร - ให้จำค่าไว้
+                    // document.getElementById('scanTypeSelect').value = '';
+                } catch (error) {
+                    console.error('Upload error:', error);
+                    showToast('เกิดข้อผิดพลาด: ' + error.message, true);
+                    btn.innerHTML = '<span class="material-icons">cloud_upload</span> บันทึกรูปภาพ';
+                    btn.disabled = false;
+                }
+            }, 1000);
+        }
+
+        // Load Images
+        function loadImages() {
+            document.getElementById('previewPatientCard').innerHTML = `
+                <div class="patient-header">
+                    <div class="avatar">${selectedPatient.firstName[0]}</div>
+                    <div class="info">
+                        <div class="name">${selectedPatient.firstName} ${selectedPatient.lastName}</div>
+                        <div class="tags">
+                            <span class="tag">HN: ${selectedPatient.hn}</span>
+                            <span class="tag">VN: ${selectedVisit.vn}</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            const scans = mockScans.filter(s => s.hn === selectedPatient.hn && s.vn === selectedVisit.vn);
+            const grid = document.getElementById('imageGrid');
+
+            if (scans.length === 0) {
+                grid.innerHTML = `
+                    <div class="empty-state" style="grid-column: 1 / -1;">
+                        <span class="material-icons">photo_library</span>
+                        <h3>ไม่พบรูปภาพ</h3>
+                        <p>ยังไม่มีรูปภาพสำหรับ Visit นี้</p>
+                    </div>
+                `;
+            } else {
+                grid.innerHTML = scans.map(s => `
+                    <div class="scan-card" style="position: relative;">
+                        <button class="delete-scan-btn" onclick="event.stopPropagation(); deleteScan(${s.id});" title="ลบรูปภาพ">
+                            <span class="material-icons">delete</span>
+                        </button>
+                        <div onclick="showModal('${s.image}', '${s.type}', '${s.date}', '${s.officer}')">
+                            <img src="${s.image}" alt="${s.type}">
+                            <div class="scan-info">
+                                <span class="scan-type">${s.type}</span>
+                            <div class="scan-date">
+                                <span class="material-icons" style="font-size: 12px;">calendar_today</span>
+                                ${s.date}
+                            </div>
+                            <div class="scan-officer">
+                                <span class="material-icons" style="font-size: 12px;">person</span>
+                                ${s.officer}
+                            </div>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // Delete Scan
+        function deleteScan(scanId) {
+            if (!confirm('ต้องการลบรูปภาพนี้หรือไม่?')) {
+                return;
+            }
+
+            const index = mockScans.findIndex(s => s.id === scanId);
+            if (index !== -1) {
+                mockScans.splice(index, 1);
+                console.log('Deleted scan ID:', scanId);
+                console.log('Remaining scans:', mockScans.length);
+                showToast('ลบรูปภาพสำเร็จ!');
+                loadImages(); // Refresh the grid
+            } else {
+                showToast('ไม่พบรูปภาพที่ต้องการลบ', true);
+            }
+        }
+
+        // Modal
+        function showModal(image, type, date, officer) {
+            document.getElementById('modalImage').src = image;
+            document.getElementById('modalInfo').innerHTML = `
+                <span style="background: #1565C0; padding: 4px 10px; border-radius: 4px; font-size: 14px; font-weight: 600;">${type}</span>
+                <div style="margin-top: 8px; display: flex; align-items: center; gap: 8px;">
+                    <span class="material-icons" style="font-size: 16px;">calendar_today</span>
+                    ${date}
+                </div>
+                <div style="margin-top: 4px; display: flex; align-items: center; gap: 8px;">
+                    <span class="material-icons" style="font-size: 16px;">person</span>
+                    ${officer}
+                </div>
+            `;
+            document.getElementById('imageModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('imageModal').classList.remove('active');
+        }
+
+        // Toast
+        function showToast(message, isError = false) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = 'toast' + (isError ? ' error' : '');
+            setTimeout(() => toast.classList.add('show'), 10);
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        // Enter key search
+        document.getElementById('searchInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') searchPatients();
+        });
+
+        // Auto search on load
+        window.onload = function() {
+            console.log('BMS Photo Preview loaded!');
+        };
+    </script>
+</body>
+</html>
