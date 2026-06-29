@@ -1,29 +1,46 @@
 import 'package:flutter/foundation.dart';
 import '../../../core/models/patient_model.dart';
-import '../../../core/services/mock_api_service.dart';
+import '../../../core/services/api_service.dart';
 
 class PatientProvider extends ChangeNotifier {
-  // ใช้ MockApiService สำหรับทดสอบ, เปลี่ยนเป็น ApiService สำหรับ production
-  final MockApiService _apiService = MockApiService();
+  final ApiService _apiService = ApiService();
 
   List<Patient> _patients = [];
   Patient? _selectedPatient;
   bool _isLoading = false;
   String? _error;
+  bool _isInitialized = false;
 
   List<Patient> get patients => _patients;
   Patient? get selectedPatient => _selectedPatient;
   bool get isLoading => _isLoading;
   String? get error => _error;
+  bool get isInitialized => _isInitialized;
 
-  // Search patients by HN or name
-  Future<void> searchPatients(String query) async {
-    if (query.isEmpty) {
+  // โหลดรายการคนไข้ (ตอนเปิดแอป)
+  Future<void> loadPatients() async {
+    if (_isInitialized) return;
+
+    _isLoading = true;
+    _error = null;
+    notifyListeners();
+
+    try {
+      // เรียก API โดยไม่ส่ง query (จะได้รายการทั้งหมด)
+      _patients = await _apiService.searchPatients('');
+      _error = null;
+      _isInitialized = true;
+    } catch (e) {
+      _error = e.toString();
       _patients = [];
-      notifyListeners();
-      return;
     }
 
+    _isLoading = false;
+    notifyListeners();
+  }
+
+  // Search patients by HN, AN, or name
+  Future<void> searchPatients(String query) async {
     _isLoading = true;
     _error = null;
     notifyListeners();
@@ -75,11 +92,16 @@ class PatientProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  // Clear search results
+  // Clear search results and reload patients
   void clearSearch() {
-    _patients = [];
-    _error = null;
-    notifyListeners();
+    _isInitialized = false;
+    loadPatients();
+  }
+
+  // Refresh - reload patients
+  Future<void> refresh() async {
+    _isInitialized = false;
+    await loadPatients();
   }
 
   // Clear all
@@ -88,6 +110,7 @@ class PatientProvider extends ChangeNotifier {
     _selectedPatient = null;
     _isLoading = false;
     _error = null;
+    _isInitialized = false;
     notifyListeners();
   }
 }

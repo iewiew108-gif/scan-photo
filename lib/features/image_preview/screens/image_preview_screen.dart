@@ -234,8 +234,9 @@ class _ImagePreviewScreenState extends State<ImagePreviewScreen> {
                   color: AppTheme.primaryBlue,
                   child: GridView.builder(
                     padding: const EdgeInsets.all(16),
-                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: _getGridCrossAxisCount(context),
+                    // ใช้ max extent - ปรับจำนวนคอลัมน์ตามพื้นที่จริง (รองรับ pane แคบบนแท็บเล็ต)
+                    gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                      maxCrossAxisExtent: 220,
                       childAspectRatio: 0.75,
                       crossAxisSpacing: 12,
                       mainAxisSpacing: 12,
@@ -279,10 +280,4 @@ class _ImagePreviewScreenState extends State<ImagePreviewScreen> {
     );
   }
 
-  int _getGridCrossAxisCount(BuildContext context) {
-    final width = MediaQuery.of(context).size.width;
-    if (width > 900) return 4;
-    if (width > 600) return 3;
-    return 2;
-  }
 }

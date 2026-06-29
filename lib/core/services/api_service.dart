@@ -6,6 +6,7 @@ import '../models/patient_model.dart';
 import '../models/visit_model.dart';
 import '../models/scan_type_model.dart';
 import '../models/opd_scan_model.dart';
+import '../models/officer_model.dart';
 
 class ApiService {
   static final ApiService _instance = ApiService._internal();
@@ -61,7 +62,7 @@ class ApiService {
   Future<List<Visit>> getPatientVisits(String hn) async {
     try {
       final response = await http.get(
-        Uri.parse('${ApiConstants.baseUrl}${ApiConstants.visits}?hn=$hn'),
+        Uri.parse('${ApiConstants.baseUrl}${ApiConstants.visits}?hn=$hn&staff=${Uri.encodeComponent(ApiConstants.staff)}'),
         headers: _headers,
       ).timeout(const Duration(milliseconds: ApiConstants.connectionTimeout));
 
@@ -73,6 +74,26 @@ class ApiService {
       }
     } catch (e) {
       throw Exception('Error getting visits: $e');
+    }
+  }
+
+  // Get Officer by BMS Session id (officer_id) - ดึงข้อมูลเจ้าหน้าที่
+  Future<Officer?> getOfficer(int officerId) async {
+    try {
+      final response = await http.get(
+        Uri.parse('${ApiConstants.baseUrl}${ApiConstants.officer}/$officerId'),
+        headers: _headers,
+      ).timeout(const Duration(milliseconds: ApiConstants.connectionTimeout));
+
+      if (response.statusCode == 200) {
+        return Officer.fromJson(json.decode(response.body));
+      } else if (response.statusCode == 404) {
+        return null;
+      } else {
+        throw Exception('Failed to get officer: ${response.statusCode}');
+      }
+    } catch (e) {
+      throw Exception('Error getting officer: $e');
     }
   }
 
@@ -119,14 +140,13 @@ class ApiService {
     }
   }
 
-  // Upload Image
+  // Upload Image to opdscan table (BLOB)
   Future<OpdScan> uploadImage({
     required String vn,
     required String hn,
     required int scanTypeId,
     required File imageFile,
-    String? officerName,
-    String? note,
+    int? officerId,
   }) async {
     try {
       var request = http.MultipartRequest(
@@ -137,8 +157,9 @@ class ApiService {
       request.fields['vn'] = vn;
       request.fields['hn'] = hn;
       request.fields['scan_type_id'] = scanTypeId.toString();
-      if (officerName != null) request.fields['officer_name'] = officerName;
-      if (note != null) request.fields['note'] = note;
+      // BMS Session id - รหัสเจ้าหน้าที่ผู้สแกน (default จาก settings)
+      final officer = officerId ?? ApiConstants.officerId;
+      if (officer != null) request.fields['officer_id'] = officer.toString();
 
       request.files.add(await http.MultipartFile.fromPath(
         'image',
@@ -158,6 +179,25 @@ class ApiService {
       }
     } catch (e) {
       throw Exception('Error uploading image: $e');
+    }
+  }
+
+  // Get Image as Base64
+  Future<String?> getImageBase64(int scanId) async {
+    try {
+      final response = await http.get(
+        Uri.parse('${ApiConstants.baseUrl}${ApiConstants.opdScan}/$scanId/image?format=base64'),
+        headers: _headers,
+      ).timeout(const Duration(milliseconds: ApiConstants.receiveTimeout));
+
+      if (response.statusCode == 200) {
+        final data = json.decode(response.body);
+        return data['image'];
+      } else {
+        return null;
+      }
+    } catch (e) {
+      throw Exception('Error getting image: $e');
     }
   }
 

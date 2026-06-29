@@ -2,6 +2,7 @@ class Patient {
   final String hn;
   final String firstName;
   final String lastName;
+  final String? pname; // คำนำหน้า
   final String? middleName;
   final String? birthDate;
   final String? gender;
@@ -13,6 +14,7 @@ class Patient {
     required this.hn,
     required this.firstName,
     required this.lastName,
+    this.pname,
     this.middleName,
     this.birthDate,
     this.gender,
@@ -22,17 +24,19 @@ class Patient {
   });
 
   String get fullName {
+    final prefix = pname ?? '';
     if (middleName != null && middleName!.isNotEmpty) {
-      return '$firstName $middleName $lastName';
+      return '$prefix$firstName $middleName $lastName'.trim();
     }
-    return '$firstName $lastName';
+    return '$prefix$firstName $lastName'.trim();
   }
 
   factory Patient.fromJson(Map<String, dynamic> json) {
     return Patient(
       hn: json['hn']?.toString() ?? '',
-      firstName: json['fname'] ?? json['first_name'] ?? '',
-      lastName: json['lname'] ?? json['last_name'] ?? '',
+      firstName: json['fname'] ?? json['firstName'] ?? json['first_name'] ?? '',
+      lastName: json['lname'] ?? json['lastName'] ?? json['last_name'] ?? '',
+      pname: json['pname'],
       middleName: json['mname'] ?? json['middle_name'],
       birthDate: json['birthday'] ?? json['birth_date'],
       gender: json['sex'] ?? json['gender'],
@@ -47,6 +51,7 @@ class Patient {
       'hn': hn,
       'fname': firstName,
       'lname': lastName,
+      'pname': pname,
       'mname': middleName,
       'birthday': birthDate,
       'sex': gender,

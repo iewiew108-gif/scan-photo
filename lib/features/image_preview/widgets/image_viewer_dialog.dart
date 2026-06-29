@@ -1,9 +1,10 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import '../../../core/models/opd_scan_model.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/services/api_service.dart';
 
-class ImageViewerDialog extends StatelessWidget {
+class ImageViewerDialog extends StatefulWidget {
   final OpdScan scan;
 
   const ImageViewerDialog({
@@ -16,6 +17,50 @@ class ImageViewerDialog extends StatelessWidget {
       context: context,
       builder: (context) => ImageViewerDialog(scan: scan),
     );
+  }
+
+  @override
+  State<ImageViewerDialog> createState() => _ImageViewerDialogState();
+}
+
+class _ImageViewerDialogState extends State<ImageViewerDialog> {
+  final ApiService _apiService = ApiService();
+  String? _imageBase64;
+  bool _isLoading = true;
+  bool _hasError = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadImage();
+  }
+
+  Future<void> _loadImage() async {
+    if (widget.scan.id == null) {
+      setState(() {
+        _isLoading = false;
+        _hasError = true;
+      });
+      return;
+    }
+
+    try {
+      final base64 = await _apiService.getImageBase64(widget.scan.id!);
+      if (mounted) {
+        setState(() {
+          _imageBase64 = base64;
+          _isLoading = false;
+          _hasError = base64 == null;
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+          _hasError = true;
+        });
+      }
+    }
   }
 
   @override
@@ -76,7 +121,7 @@ class ImageViewerDialog extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     // Scan Type
-                    if (scan.scanTypeName != null)
+                    if (widget.scan.scanTypeName != null)
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                         decoration: BoxDecoration(
@@ -84,7 +129,7 @@ class ImageViewerDialog extends StatelessWidget {
                           borderRadius: BorderRadius.circular(4),
                         ),
                         child: Text(
-                          scan.scanTypeName!,
+                          widget.scan.scanTypeName!,
                           style: const TextStyle(
                             color: Colors.white,
                             fontSize: 14,
@@ -103,7 +148,7 @@ class ImageViewerDialog extends StatelessWidget {
                         ),
                         const SizedBox(width: 8),
                         Text(
-                          scan.displayDateTime,
+                          widget.scan.displayDateTime,
                           style: const TextStyle(
                             color: Colors.white,
                             fontSize: 14,
@@ -111,46 +156,22 @@ class ImageViewerDialog extends StatelessWidget {
                         ),
                       ],
                     ),
-                    // Officer
-                    if (scan.officerName != null) ...[
+                    // Image Type
+                    if (widget.scan.imageType != null) ...[
                       const SizedBox(height: 4),
                       Row(
                         children: [
                           const Icon(
-                            Icons.person,
+                            Icons.image,
                             size: 16,
                             color: Colors.white70,
                           ),
                           const SizedBox(width: 8),
                           Text(
-                            scan.officerName!,
+                            'รูปแบบ: ${widget.scan.imageType}',
                             style: const TextStyle(
                               color: Colors.white,
                               fontSize: 14,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                    // Note
-                    if (scan.note != null && scan.note!.isNotEmpty) ...[
-                      const SizedBox(height: 8),
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Icon(
-                            Icons.note,
-                            size: 16,
-                            color: Colors.white70,
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              scan.note!,
-                              style: const TextStyle(
-                                color: Colors.white70,
-                                fontSize: 13,
-                              ),
                             ),
                           ),
                         ],
@@ -167,27 +188,39 @@ class ImageViewerDialog extends StatelessWidget {
   }
 
   Widget _buildImage() {
-    if (scan.imageUrl != null && scan.imageUrl!.isNotEmpty) {
-      return CachedNetworkImage(
-        imageUrl: scan.imageUrl!,
-        fit: BoxFit.contain,
-        placeholder: (context, url) => const Center(
-          child: CircularProgressIndicator(
-            color: Colors.white,
-          ),
+    if (_isLoading) {
+      return const Center(
+        child: CircularProgressIndicator(
+          color: Colors.white,
         ),
-        errorWidget: (context, url, error) => const Icon(
+      );
+    }
+
+    if (_hasError || _imageBase64 == null) {
+      return const Icon(
+        Icons.broken_image,
+        color: Colors.white54,
+        size: 64,
+      );
+    }
+
+    try {
+      final bytes = base64Decode(_imageBase64!);
+      return Image.memory(
+        bytes,
+        fit: BoxFit.contain,
+        errorBuilder: (context, error, stackTrace) => const Icon(
           Icons.broken_image,
           color: Colors.white54,
           size: 64,
         ),
       );
+    } catch (e) {
+      return const Icon(
+        Icons.broken_image,
+        color: Colors.white54,
+        size: 64,
+      );
     }
-
-    return const Icon(
-      Icons.image,
-      color: Colors.white54,
-      size: 64,
-    );
   }
 }

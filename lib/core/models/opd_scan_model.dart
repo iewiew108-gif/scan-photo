@@ -4,12 +4,10 @@ class OpdScan {
   final String hn;
   final int scanTypeId;
   final String? scanTypeName;
-  final String imagePath;
-  final String? imageUrl;
-  final String scanDate;
-  final String? scanTime;
-  final String? officerName;
-  final String? note;
+  final String? imageType; // JPG, PNG, etc.
+  final String? scanDatetime;
+  final int? officerId; // BMS Session id - รหัสเจ้าหน้าที่ผู้สแกน (HOSxP officer.officer_id)
+  final String? checkRight;
 
   OpdScan({
     this.id,
@@ -17,50 +15,49 @@ class OpdScan {
     required this.hn,
     required this.scanTypeId,
     this.scanTypeName,
-    required this.imagePath,
-    this.imageUrl,
-    required this.scanDate,
-    this.scanTime,
-    this.officerName,
-    this.note,
+    this.imageType,
+    this.scanDatetime,
+    this.officerId,
+    this.checkRight,
   });
 
   String get displayDateTime {
-    if (scanTime != null && scanTime!.isNotEmpty) {
-      return '$scanDate $scanTime';
+    if (scanDatetime != null && scanDatetime!.isNotEmpty) {
+      return scanDatetime!;
     }
-    return scanDate;
+    return '';
+  }
+
+  // URL to get image from API
+  String getImageUrl(String baseUrl) {
+    return '$baseUrl/opdscan/$id/image';
   }
 
   factory OpdScan.fromJson(Map<String, dynamic> json) {
     return OpdScan(
-      id: json['opdscan_id'] ?? json['id'],
+      id: json['id'] ?? json['scan_id'],
       vn: json['vn']?.toString() ?? '',
       hn: json['hn']?.toString() ?? '',
-      scanTypeId: json['scan_type_id'] ?? json['scan_type'] ?? 0,
-      scanTypeName: json['scan_type_name'],
-      imagePath: json['image_path'] ?? json['file_path'] ?? '',
-      imageUrl: json['image_url'] ?? json['url'],
-      scanDate: json['scan_date'] ?? json['date'] ?? '',
-      scanTime: json['scan_time'] ?? json['time'],
-      officerName: json['officer_name'] ?? json['officer'],
-      note: json['note'] ?? json['remark'],
+      scanTypeId: json['scanTypeId'] ?? json['scan_type_id'] ?? 0,
+      scanTypeName: json['scanTypeName'] ?? json['scan_type_name'],
+      imageType: json['imageType'] ?? json['image_type'],
+      scanDatetime: json['scanDatetime']?.toString() ?? json['scan_date_time']?.toString(),
+      officerId: json['officerId'] ?? json['officer_id'],
+      checkRight: json['checkRight'] ?? json['check_right'],
     );
   }
 
   Map<String, dynamic> toJson() {
     return {
-      'opdscan_id': id,
+      'id': id,
       'vn': vn,
       'hn': hn,
-      'scan_type_id': scanTypeId,
-      'scan_type_name': scanTypeName,
-      'image_path': imagePath,
-      'image_url': imageUrl,
-      'scan_date': scanDate,
-      'scan_time': scanTime,
-      'officer_name': officerName,
-      'note': note,
+      'scanTypeId': scanTypeId,
+      'scanTypeName': scanTypeName,
+      'imageType': imageType,
+      'scanDatetime': scanDatetime,
+      'officerId': officerId,
+      'checkRight': checkRight,
     };
   }
 }

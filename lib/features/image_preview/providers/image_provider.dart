@@ -1,10 +1,9 @@
 import 'package:flutter/foundation.dart';
 import '../../../core/models/opd_scan_model.dart';
-import '../../../core/services/mock_api_service.dart';
+import '../../../core/services/api_service.dart';
 
 class PatientImageProvider extends ChangeNotifier {
-  // ใช้ MockApiService สำหรับทดสอบ
-  final MockApiService _apiService = MockApiService();
+  final ApiService _apiService = ApiService();
 
   List<OpdScan> _scans = [];
   bool _isLoading = false;
@@ -61,7 +60,18 @@ class PatientImageProvider extends ChangeNotifier {
   Map<String, List<OpdScan>> get scansByDate {
     final Map<String, List<OpdScan>> grouped = {};
     for (final scan in _scans) {
-      final date = scan.scanDate;
+      // Extract date from scanDatetime (format: "2026-01-23 09:35:00" or "2026-01-23T09:35:00")
+      String date = 'Unknown';
+      if (scan.scanDatetime != null && scan.scanDatetime!.isNotEmpty) {
+        final datetime = scan.scanDatetime!;
+        if (datetime.contains('T')) {
+          date = datetime.split('T')[0];
+        } else if (datetime.contains(' ')) {
+          date = datetime.split(' ')[0];
+        } else {
+          date = datetime;
+        }
+      }
       if (!grouped.containsKey(date)) {
         grouped[date] = [];
       }

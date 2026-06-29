@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell($d=\"d:\\\\1. Project Test claude Rattanaporn\\\\2.2 Right\\\\5 Project[AEW]-BMS Photo-\\(NEW Project 2026\\)\"; Set-Location -LiteralPath $d; flutter analyze lib 2>&1 | Select-Object -Last 30; node --check \"$d\\\\api-server\\\\server.js\"; if \\($?\\) { \"server.js syntax OK\" })",
+      "PowerShell($d=\"d:\\\\1. Project Test claude Rattanaporn\\\\2.2 Right\\\\5 Project[AEW]-BMS Photo-\\(NEW Project 2026\\)\"; Set-Location -LiteralPath $d; flutter analyze lib 2>&1 | Select-Object -Last 25; node --check \"$d\\\\api-server\\\\server.js\"; if \\($?\\) { \"server.js syntax OK\" })",
+      "Bash(rm -f ./api-server/nul)",
+      "Bash(ls -la api-server/nul)"
+    ]
+  }
+}

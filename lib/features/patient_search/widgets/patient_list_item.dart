@@ -47,23 +47,9 @@ class PatientListItem extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // HN
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                      decoration: BoxDecoration(
-                        color: AppTheme.primaryBlue,
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                      child: Text(
-                        'HN: ${patient.hn}',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 4),
+                    // HN tag
+                    _buildTag('HN: ${patient.hn}', AppTheme.primaryBlue),
+                    const SizedBox(height: 6),
                     // Name
                     Text(
                       patient.fullName,
@@ -73,10 +59,10 @@ class PatientListItem extends StatelessWidget {
                         color: AppTheme.textPrimary,
                       ),
                     ),
-                    if (patient.birthDate != null) ...[
-                      const SizedBox(height: 2),
+                    if (patient.idCard != null && patient.idCard!.isNotEmpty) ...[
+                      const SizedBox(height: 4),
                       Text(
-                        'วันเกิด: ${patient.birthDate}',
+                        'CID: ${patient.idCard}',
                         style: const TextStyle(
                           fontSize: 13,
                           color: AppTheme.textSecondary,
@@ -93,6 +79,24 @@ class PatientListItem extends StatelessWidget {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTag(String text, Color color) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(4),
+      ),
+      child: Text(
+        text,
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 11,
+          fontWeight: FontWeight.bold,
         ),
       ),
     );

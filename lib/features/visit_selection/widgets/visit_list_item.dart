@@ -16,11 +16,17 @@ class VisitListItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isProtected = visit.isProtected;
+
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      color: isSelected ? AppTheme.primaryBlueLight.withOpacity(0.2) : null,
+      color: isSelected
+          ? AppTheme.primaryBlueLight.withOpacity(0.2)
+          : isProtected
+              ? Colors.red.shade50
+              : null,
       child: InkWell(
-        onTap: onTap,
+        onTap: isProtected ? null : onTap,
         borderRadius: BorderRadius.circular(12),
         child: Padding(
           padding: const EdgeInsets.all(16),
@@ -33,16 +39,25 @@ class VisitListItem extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(
-                      color: AppTheme.primaryBlue,
+                      color: isProtected ? Colors.red : AppTheme.primaryBlue,
                       borderRadius: BorderRadius.circular(6),
                     ),
-                    child: Text(
-                      'VN: ${visit.vn}',
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 13,
-                        fontWeight: FontWeight.bold,
-                      ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (isProtected) ...[
+                          const Icon(Icons.lock, size: 14, color: Colors.white),
+                          const SizedBox(width: 4),
+                        ],
+                        Text(
+                          'VN: ${visit.vn}',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 13,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                   const Spacer(),
@@ -63,8 +78,34 @@ class VisitListItem extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 12),
-              // Department
-              if (visit.department != null && visit.department!.isNotEmpty) ...[
+              // Protected message
+              if (isProtected) ...[
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: Colors.red.shade100,
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.security, size: 14, color: Colors.red.shade700),
+                      const SizedBox(width: 4),
+                      Text(
+                        'Visit นี้ถูกป้องกัน ไม่สามารถเข้าถึงได้',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: Colors.red.shade700,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 8),
+              ],
+              // Specialty/Department
+              if (visit.spcltyName != null && visit.spcltyName!.isNotEmpty) ...[
                 Row(
                   children: [
                     Icon(
@@ -75,7 +116,7 @@ class VisitListItem extends StatelessWidget {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        visit.department!,
+                        visit.spcltyName!,
                         style: const TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w600,
@@ -86,8 +127,32 @@ class VisitListItem extends StatelessWidget {
                   ],
                 ),
               ],
+              // Current Department
+              if (visit.currentDepName != null && visit.currentDepName!.isNotEmpty) ...[
+                const SizedBox(height: 6),
+                Row(
+                  children: [
+                    Icon(
+                      Icons.business,
+                      size: 18,
+                      color: Colors.green.shade600,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        visit.currentDepName!,
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: Colors.green.shade700,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
               // Doctor
-              if (visit.doctor != null && visit.doctor!.isNotEmpty) ...[
+              if (visit.doctorName != null && visit.doctorName!.isNotEmpty) ...[
                 const SizedBox(height: 6),
                 Row(
                   children: [
@@ -99,7 +164,7 @@ class VisitListItem extends StatelessWidget {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        visit.doctor!,
+                        'แพทย์: ${visit.doctorName}',
                         style: const TextStyle(
                           fontSize: 14,
                           color: AppTheme.textSecondary,
@@ -109,24 +174,24 @@ class VisitListItem extends StatelessWidget {
                   ],
                 ),
               ],
-              // Chief Complaint
-              if (visit.chiefComplaint != null && visit.chiefComplaint!.isNotEmpty) ...[
+              // Diagnosis
+              if (visit.diagnosisName != null && visit.diagnosisName!.isNotEmpty) ...[
                 const SizedBox(height: 6),
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Icon(
-                      Icons.description,
+                      Icons.medical_information,
                       size: 18,
-                      color: AppTheme.textSecondary,
+                      color: Colors.orange.shade600,
                     ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        visit.chiefComplaint!,
-                        style: const TextStyle(
+                        visit.diagnosisName!,
+                        style: TextStyle(
                           fontSize: 14,
-                          color: AppTheme.textSecondary,
+                          color: Colors.orange.shade700,
                         ),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,

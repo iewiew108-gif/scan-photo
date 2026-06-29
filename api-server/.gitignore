@@ -1,0 +1,14 @@
+# Dependencies
+node_modules/
+
+# Environment (มีรหัสผ่าน DB - ห้าม commit)
+.env
+.env.*
+!.env.example
+
+# Uploads (รูปที่อัปโหลด ถ้าเก็บเป็นไฟล์)
+uploads/
+
+# Logs
+*.log
+npm-debug.log*

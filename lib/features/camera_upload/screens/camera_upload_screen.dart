@@ -6,7 +6,7 @@ import '../../../core/models/patient_model.dart';
 import '../../../core/models/visit_model.dart';
 import '../../../core/models/scan_type_model.dart';
 import '../../../core/theme/app_theme.dart';
-import '../../../core/services/mock_api_service.dart';
+import '../../../core/services/api_service.dart';
 import '../../document_type/providers/scan_type_provider.dart';
 import '../../document_type/widgets/scan_type_dropdown.dart';
 import '../../image_preview/screens/image_preview_screen.dart';
@@ -28,8 +28,8 @@ class CameraUploadScreen extends StatefulWidget {
 
 class _CameraUploadScreenState extends State<CameraUploadScreen> {
   final ImagePicker _picker = ImagePicker();
-  // ใช้ MockApiService สำหรับทดสอบ
-  final MockApiService _apiService = MockApiService();
+  // ใช้ ApiService สำหรับเชื่อมต่อ Server จริง
+  final ApiService _apiService = ApiService();
 
   File? _selectedImage;
   ScanType? _selectedScanType;
@@ -314,14 +314,14 @@ class _CameraUploadScreenState extends State<CameraUploadScreen> {
               ),
             ],
           ),
-          if (widget.visit.department != null) ...[
+          if (widget.visit.spcltyName != null) ...[
             const SizedBox(height: 12),
             Row(
               children: [
                 Icon(Icons.local_hospital, size: 16, color: AppTheme.textSecondary),
                 const SizedBox(width: 4),
                 Text(
-                  widget.visit.department!,
+                  widget.visit.spcltyName!,
                   style: const TextStyle(
                     fontSize: 14,
                     color: AppTheme.textSecondary,
